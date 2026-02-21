@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Math Review</title>
+
+<style>
+body{
+    font-family:"Times New Roman", serif;
+    background:linear-gradient(135deg,#ffd6e7,#ffc0cb);
+    text-align:center;
+    margin:0;
+}
+
+.container{
+    background:white;
+    width:60%;
+    margin:60px auto;
+    padding:30px;
+    border-radius:12px;
+    box-shadow:0 0 15px rgba(0,0,0,0.2);
+}
+
+h1,h2{ color:#d63384; }
+
+button{
+    background:#ff8fab;
+    color:white;
+    border:none;
+    padding:10px 20px;
+    font-size:18px;
+    border-radius:6px;
+    cursor:pointer;
+}
+
+button:hover{ background:#d63384; }
+
+.choice{
+    display:block;
+    text-align:left;
+    padding:10px;
+    margin:8px 0;
+    border-radius:6px;
+}
+
+.correct{ background:#b8f7b8; }
+.wrong{ background:#ffb3b3; }
+
+#feedback{
+    font-weight:bold;
+    margin-top:15px;
+    color:#d63384;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div id="startScreen">
+<h1>Math Review</h1>
+<p>Enter your name:</p>
+<input id="studentName" type="text" placeholder="Your Name">
+<br><br>
+<button onclick="startQuiz()">Start Quiz</button>
+</div>
+
+<div id="quizScreen" style="display:none;">
+<h2 id="question"></h2>
+<div id="choices"></div>
+<button onclick="submitAnswer()">Submit</button>
+<p id="feedback"></p>
+</div>
+
+<div id="resultScreen" style="display:none;">
+<h1 id="resultText"></h1>
+</div>
+
+</div>
+
+<script>
+
+let name="";
+let index=0;
+let score=0;
+let selected=null;
+
+const questions=[
+
+{
+q:`Which of the following is true about the system of linear equations in two variables?
+
+I. It consists of variables that have two as the highest degree of exponent.
+II. It consists of one equation only that has the same set of variables, x and y.
+III. Some system of linear equations with two variables has a solution and some do not.`,
+c:["I only","I and III","II only","III only"],
+a:3
+},
+
+{q:"Which of the following is true about the system of linear equations in two variables?",
+c:[
+"You can verify the solution by subtracting the values.",
+"You can verify the solution by eliminating the values.",
+"The ordered pair is not a solution.",
+"There is always more than two values."],
+a:1},
+
+{q:"In a graph of a system of linear equation in two variables, what does the intersection of two lines mean?",
+c:["constant","function","solution","variables"],a:2},
+
+{q:"Why do we use graphing in solving systems of linear equations in two variables?",
+c:["to solve for the function","to solve for the constant","to solve for the solution","to solve for the variables"],a:2},
+
+{q:"What type of system has infinitely many solutions?",
+c:["Consistent-Dependent","Consistent-Independent","Inconsistent-Dependent","Inconsistent-Independent"],a:0},
+
+{q:"A system with solutions (2,3) and (1,4) is also called?",
+c:["Consistent-Dependent","Consistent-Independent","Inconsistent-Dependent","Inconsistent-Independent"],a:0},
+
+{q:"Among the choices, which one IS NOT a type?",
+c:["Consistent-Dependent","Consistent-Independent","Inconsistent-Dependent","Inconsistent-Independent"],a:2},
+
+{q:"Two numbers add up to 15. Their difference is 3. What are the numbers?",
+c:["3 and 6","7 and 10","5 and 10","6 and 9"],a:3},
+
+{q:"The sum of two consecutive odd numbers is 36. What are the numbers?",
+c:["15 and 21","17 and 19","19 and 21","11 and 25"],a:1},
+
+{q:"Maria is 4 years older than her sister. The sum of their ages is 28. How old is Maria?",
+c:["12 years old","14 years old","16 years old","18 years old"],a:2},
+
+{q:"Two pencils and one notebook cost ₱34. One pencil and one notebook cost ₱22. How much does one pencil cost?",
+c:["₱6","₱8","₱10","₱12"],a:3},
+
+{q:"Two pencils and one notebook cost ₱34. One pencil and one notebook cost ₱22. How much does one notebook cost?",
+c:["₱6","₱8","₱10","₱12"],a:2},
+
+{q:"The length of a rectangle is 3 cm more than its width. The perimeter is 34 cm. What is the width?",
+c:["5","6","7","8"],a:2},
+
+{q:"The length of a rectangle is 3 cm more than its width. The perimeter is 34 cm. What is the length?",
+c:["5","6","7","10"],a:3},
+
+{q:"Which of the following is the general form of a system of linear equation in two variables?",
+c:["ax + by = c","2x + 3y = c","ax + by + c = 0","ax = c"],a:0}
+
+];
+
+function startQuiz(){
+name=document.getElementById("studentName").value.trim();
+if(name===""){
+alert("Please enter your name.");
+return;
+}
+document.getElementById("startScreen").style.display="none";
+document.getElementById("quizScreen").style.display="block";
+loadQuestion();
+}
+
+function loadQuestion(){
+selected=null;
+document.getElementById("feedback").innerHTML="";
+let q=questions[index];
+document.getElementById("question").innerText=(index+1)+". "+q.q;
+
+let html="";
+q.c.forEach((choice,i)=>{
+html+=`
+<label class="choice">
+<input type="radio" name="choice" onclick="selected=${i}">
+${choice}
+</label>`;
+});
+document.getElementById("choices").innerHTML=html;
+}
+
+function submitAnswer(){
+
+if(selected===null){
+alert("Select an answer.");
+return;
+}
+
+let labels=document.querySelectorAll(".choice");
+let correct=questions[index].a;
+
+labels.forEach((lab,i)=>{
+if(i===correct) lab.classList.add("correct");
+if(i===selected && i!==correct) lab.classList.add("wrong");
+});
+
+if(selected===correct){
+score++;
+setTimeout(nextQuestion,1500);
+}else{
+document.getElementById("feedback").innerText=
+"Correct Answer: "+questions[index].c[correct];
+setTimeout(nextQuestion,5000);
+}
+}
+
+function nextQuestion(){
+index++;
+if(index<questions.length){
+loadQuestion();
+}else{
+showResult();
+}
+}
+
+function showResult(){
+document.getElementById("quizScreen").style.display="none";
+document.getElementById("resultScreen").style.display="block";
+document.getElementById("resultText").innerText=
+`Congratulations ${name}! You got ${score} out of ${questions.length}.`;
+}
+
+</script>
+
+</body>
+</html>
